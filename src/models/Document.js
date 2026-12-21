@@ -17,6 +17,7 @@ module.exports = (sequelize) => {
         allowNull: false,
         defaultValue: 'other',
       },
+      isPublic: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'is_public' },
     },
     {
       tableName: 'documents',

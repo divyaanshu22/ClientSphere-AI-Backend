@@ -403,6 +403,7 @@ module.exports = {
       mime_type: { type: Sequelize.STRING(150), allowNull: false },
       file_size: { type: Sequelize.INTEGER, allowNull: false },
       category: { type: Sequelize.ENUM('contract', 'proposal', 'invoice', 'report', 'deliverable', 'other'), allowNull: false, defaultValue: 'other' },
+      is_public: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
       ...ts,
     });
     await queryInterface.addIndex('documents', ['client_id'], { name: 'documents_client_idx' });
