@@ -19,6 +19,7 @@ module.exports = {
       phone: { type: Sequelize.STRING(40), allowNull: true },
       is_active: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: true },
       last_login_at: { type: Sequelize.DATE, allowNull: true },
+      token_version: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       refresh_token_hash: { type: Sequelize.STRING(255), allowNull: true },
       ...ts,
     });
@@ -321,14 +322,17 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
       },
+      rule_key: { type: Sequelize.STRING(64), allowNull: true },
       type: {
-        type: Sequelize.ENUM('health_drop', 'churn_risk', 'sla_breach', 'invoice_overdue', 'promise_overdue', 'sentiment_drop'),
+        type: Sequelize.ENUM('health_drop', 'churn_risk', 'sla_breach', 'invoice_overdue', 'promise_overdue', 'sentiment_drop', 'interaction_gap', 'milestone_delay'),
         allowNull: false,
       },
       severity: { type: Sequelize.ENUM('low', 'medium', 'high', 'critical'), allowNull: false, defaultValue: 'medium' },
+      status: { type: Sequelize.ENUM('open', 'dismissed', 'resolved'), allowNull: false, defaultValue: 'open' },
       title: { type: Sequelize.STRING(220), allowNull: false },
       message: { type: Sequelize.TEXT, allowNull: false },
       is_resolved: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
+      dismissed_at: { type: Sequelize.DATE, allowNull: true },
       resolved_at: { type: Sequelize.DATE, allowNull: true },
       ...ts,
     });

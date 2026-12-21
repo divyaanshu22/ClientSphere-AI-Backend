@@ -26,6 +26,7 @@ module.exports = (sequelize) => {
       phone: { type: DataTypes.STRING(40), allowNull: true },
       isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true, field: 'is_active' },
       lastLoginAt: { type: DataTypes.DATE, allowNull: true, field: 'last_login_at' },
+      tokenVersion: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'token_version' },
       refreshTokenHash: { type: DataTypes.STRING(255), allowNull: true, field: 'refresh_token_hash' },
     },
     {
