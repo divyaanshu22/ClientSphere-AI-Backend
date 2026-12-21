@@ -23,7 +23,7 @@ function validate(schemas = {}) {
           field: issue.path.join('.'),
           message: issue.message,
         }));
-        return res.status(422).json({
+        return res.status(400).json({
           success: false,
           code: 'VALIDATION_ERROR',
           message: 'Request validation failed',
