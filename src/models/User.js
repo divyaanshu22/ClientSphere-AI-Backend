@@ -28,12 +28,14 @@ module.exports = (sequelize) => {
       lastLoginAt: { type: DataTypes.DATE, allowNull: true, field: 'last_login_at' },
       tokenVersion: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'token_version' },
       refreshTokenHash: { type: DataTypes.STRING(255), allowNull: true, field: 'refresh_token_hash' },
+      resetTokenHash: { type: DataTypes.STRING(255), allowNull: true, field: 'reset_token_hash' },
+      resetTokenExpiresAt: { type: DataTypes.DATE, allowNull: true, field: 'reset_token_expires_at' },
     },
     {
       tableName: 'users',
       underscored: true,
       defaultScope: {
-        attributes: { exclude: ['passwordHash', 'refreshTokenHash'] },
+        attributes: { exclude: ['passwordHash', 'refreshTokenHash', 'resetTokenHash', 'resetTokenExpiresAt'] },
       },
       scopes: {
         withPassword: { attributes: {} },
@@ -50,6 +52,8 @@ module.exports = (sequelize) => {
     const values = { ...this.get() };
     delete values.passwordHash;
     delete values.refreshTokenHash;
+    delete values.resetTokenHash;
+    delete values.resetTokenExpiresAt;
     return values;
   };
 

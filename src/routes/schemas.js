@@ -25,6 +25,19 @@ const changePasswordSchema = z.object({
   newPassword: z.string().min(8).max(128),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email(),
+});
+
+const resetPasswordSchema = z.object({
+  token: z.string().min(1),
+  newPassword: z.string().min(8).max(128),
+});
+
+const snoozeAlertSchema = z.object({
+  hours: z.coerce.number().min(1).max(168).default(24),
+});
+
 // Clients
 const createClientSchema = z.object({
   companyName: z.string().trim().min(1).max(180),
@@ -211,6 +224,9 @@ module.exports = {
   loginSchema,
   refreshSchema,
   changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  snoozeAlertSchema,
   createClientSchema,
   updateClientSchema,
   createContactSchema,

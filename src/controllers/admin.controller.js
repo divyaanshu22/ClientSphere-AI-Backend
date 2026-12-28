@@ -42,6 +42,20 @@ async function updateUser(req, res, next) {
   }
 }
 
+async function deleteUser(req, res, next) {
+  try {
+    const user = await User.findByPk(req.params.id);
+    if (!user) return apiResponse.error(res, 'User not found', 404, 'NOT_FOUND');
+    if (Number(user.id) === Number(req.user.id)) {
+      return apiResponse.error(res, 'Cannot deactivate your own account', 400, 'BAD_REQUEST');
+    }
+    await user.update({ isActive: false, tokenVersion: Number(user.tokenVersion || 0) + 1 });
+    return apiResponse.success(res, null, 'User deactivated');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 async function getSettings(_req, res, next) {
   try {
     const data = await getAllSettings();
@@ -134,6 +148,7 @@ module.exports = {
   listUsers,
   createUser,
   updateUser,
+  deleteUser,
   getSettings,
   updateSetting,
   listHolidays,

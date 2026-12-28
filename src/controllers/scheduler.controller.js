@@ -1,8 +1,42 @@
 const { Op } = require('sequelize');
 const { Client, Holiday, Meeting } = require('../models');
-const { canAccessClient } = require('../middleware/scope');
+const { canAccessClient, getClientScopeWhere } = require('../middleware/scope');
 const { findAvailableSlots } = require('../services/slotFinder.service');
+const { toClientTimezone, isWithinBusinessHours } = require('../utils/timezone');
 const apiResponse = require('../utils/apiResponse');
+
+async function worldClock(req, res, next) {
+  try {
+    const now = new Date();
+    const clients = await Client.findAll({
+      where: getClientScopeWhere(req.user, 'id'),
+      attributes: ['id', 'companyName', 'timezone', 'countryCode'],
+      order: [['companyName', 'ASC']],
+    });
+
+    let reachableNow = 0;
+    let outsideHours = 0;
+    const mapped = clients.map((c) => {
+      const tz = c.timezone || 'UTC';
+      const inWorkingHours = isWithinBusinessHours(now, tz);
+      if (inWorkingHours) reachableNow += 1;
+      else outsideHours += 1;
+      const local = toClientTimezone(now, tz);
+      return {
+        clientId: c.id,
+        companyName: c.companyName,
+        countryCode: c.countryCode,
+        timezone: tz,
+        localTime: local.time,
+        inWorkingHours,
+      };
+    });
+
+    return apiResponse.success(res, { reachableNow, outsideHours, clients: mapped });
+  } catch (err) {
+    return next(err);
+  }
+}
 
 async function getSlots(req, res, next) {
   try {
@@ -47,4 +81,4 @@ async function getSlots(req, res, next) {
   }
 }
 
-module.exports = { getSlots };
+module.exports = { worldClock, getSlots };

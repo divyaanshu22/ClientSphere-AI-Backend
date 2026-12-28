@@ -21,6 +21,8 @@ module.exports = {
       last_login_at: { type: Sequelize.DATE, allowNull: true },
       token_version: { type: Sequelize.INTEGER, allowNull: false, defaultValue: 0 },
       refresh_token_hash: { type: Sequelize.STRING(255), allowNull: true },
+      reset_token_hash: { type: Sequelize.STRING(255), allowNull: true },
+      reset_token_expires_at: { type: Sequelize.DATE, allowNull: true },
       ...ts,
     });
     await queryInterface.addIndex('users', ['email'], { unique: true, name: 'users_email_idx' });
@@ -328,10 +330,11 @@ module.exports = {
         allowNull: false,
       },
       severity: { type: Sequelize.ENUM('low', 'medium', 'high', 'critical'), allowNull: false, defaultValue: 'medium' },
-      status: { type: Sequelize.ENUM('open', 'dismissed', 'resolved'), allowNull: false, defaultValue: 'open' },
+      status: { type: Sequelize.ENUM('open', 'snoozed', 'dismissed', 'resolved'), allowNull: false, defaultValue: 'open' },
       title: { type: Sequelize.STRING(220), allowNull: false },
       message: { type: Sequelize.TEXT, allowNull: false },
       is_resolved: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
+      snoozed_until: { type: Sequelize.DATE, allowNull: true },
       dismissed_at: { type: Sequelize.DATE, allowNull: true },
       resolved_at: { type: Sequelize.DATE, allowNull: true },
       ...ts,

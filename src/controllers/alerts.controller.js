@@ -59,4 +59,19 @@ async function scanClient(req, res, next) {
   }
 }
 
-module.exports = { list, dismiss, resolve, scanClient };
+async function snooze(req, res, next) {
+  try {
+    const alert = await Alert.findByPk(req.params.id, { include: [{ model: Client, as: 'client' }] });
+    if (!alert) return apiResponse.error(res, 'Alert not found', 404, 'NOT_FOUND');
+    if (!canAccessClient(req.user, alert.client)) return apiResponse.error(res, 'Forbidden', 403, 'FORBIDDEN');
+
+    const hours = Number(req.body?.hours || 24);
+    const snoozedUntil = new Date(Date.now() + hours * 3600000);
+    await alert.update({ status: 'snoozed', snoozedUntil });
+    return apiResponse.success(res, alert, `Alert snoozed for ${hours} hour(s)`);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { list, dismiss, resolve, snooze, scanClient };

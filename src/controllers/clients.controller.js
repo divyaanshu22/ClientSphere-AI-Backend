@@ -123,6 +123,38 @@ async function recalculateHealth(req, res, next) {
   }
 }
 
+async function listContacts(req, res, next) {
+  try {
+    const client = await Client.findByPk(req.params.id);
+    if (!client) return apiResponse.error(res, 'Client not found', 404, 'NOT_FOUND');
+    if (!canAccessClient(req.user, client)) return apiResponse.error(res, 'Forbidden', 403, 'FORBIDDEN');
+
+    const contacts = await Contact.findAll({
+      where: { clientId: client.id },
+      order: [['isPrimary', 'DESC'], ['id', 'ASC']],
+    });
+    return apiResponse.success(res, contacts);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function addContact(req, res, next) {
+  try {
+    const client = await Client.findByPk(req.params.id);
+    if (!client) return apiResponse.error(res, 'Client not found', 404, 'NOT_FOUND');
+    if (!canAccessClient(req.user, client)) return apiResponse.error(res, 'Forbidden', 403, 'FORBIDDEN');
+
+    if (req.body.isPrimary) {
+      await Contact.update({ isPrimary: false }, { where: { clientId: client.id } });
+    }
+    const contact = await Contact.create({ ...req.body, clientId: client.id });
+    return apiResponse.created(res, contact, 'Contact added');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   list,
   getOne,
@@ -131,4 +163,6 @@ module.exports = {
   update,
   remove,
   recalculateHealth,
+  listContacts,
+  addContact,
 };

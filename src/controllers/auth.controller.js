@@ -1,5 +1,8 @@
+const crypto = require('crypto');
+const { Op } = require('sequelize');
 const bcrypt = require('bcryptjs');
 const { User } = require('../models');
+const { sendEmail } = require('../services/email.service');
 const {
   hashToken,
   signAccessToken,
@@ -147,6 +150,55 @@ async function changePassword(req, res, next) {
   }
 }
 
+async function forgotPassword(req, res, next) {
+  try {
+    const email = req.body.email.trim().toLowerCase();
+    const user = await User.scope('withPassword').findOne({ where: { email } });
+    if (user && user.isActive) {
+      const rawToken = crypto.randomBytes(20).toString('hex');
+      await user.update({
+        resetTokenHash: hashToken(rawToken),
+        resetTokenExpiresAt: new Date(Date.now() + 30 * 60000),
+      });
+      await sendEmail({
+        to: user.email,
+        subject: 'ClientSphere AI — Password Reset',
+        text: `Use this reset token within 30 minutes: ${rawToken}`,
+      });
+    }
+    return apiResponse.success(res, null, 'If that email is registered, a reset link has been sent.');
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function resetPassword(req, res, next) {
+  try {
+    const { token, newPassword } = req.body;
+    const user = await User.scope('withPassword').findOne({
+      where: {
+        resetTokenHash: hashToken(token),
+        resetTokenExpiresAt: { [Op.gt]: new Date() },
+      },
+    });
+    if (!user) {
+      return apiResponse.error(res, 'Reset token is invalid or expired', 400, 'BAD_REQUEST');
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.update({
+      passwordHash,
+      resetTokenHash: null,
+      resetTokenExpiresAt: null,
+      tokenVersion: Number(user.tokenVersion || 0) + 1,
+      refreshTokenHash: null,
+    });
+    return apiResponse.success(res, null, 'Password updated successfully');
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   register,
   login,
@@ -154,4 +206,6 @@ module.exports = {
   logout,
   me,
   changePassword,
+  forgotPassword,
+  resetPassword,
 };
