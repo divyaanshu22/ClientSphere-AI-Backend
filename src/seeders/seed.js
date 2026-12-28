@@ -131,9 +131,18 @@ async function runSeed() {
       name: 'Priya Nair',
       email: 'priya@clientsphere.in',
       passwordHash,
-      role: 'account_manager',
+      role: 'manager',
       timezone: 'Asia/Kolkata',
       phone: '+91-98200-00002',
+    });
+
+    await db.User.create({
+      name: 'Arjun Mehta',
+      email: 'arjun@clientsphere.in',
+      passwordHash,
+      role: 'manager',
+      timezone: 'Asia/Kolkata',
+      phone: '+91-98200-00003',
     });
 
     const clientUser = await db.User.create({
