@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: clientsphere-ai-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run seed && npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_DIALECT
+        value: sqlite
+      - key: DB_STORAGE
+        value: ./data/clientsphere.sqlite
+      - key: CRON_ENABLED
+        value: "true"
+      - key: CRON_TIMEZONE
+        value: Asia/Kolkata
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://clientsphere-ai.vercel.app
